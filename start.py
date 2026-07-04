@@ -53,18 +53,25 @@ def start_server():
 
 def start_client():
     print(f"\n{BOLD}{RED}== Conectar como CLIENTE =={RESET}")
-    onion = ask("Direccion .onion del servidor")
-    if not onion:
-        print(f"{RED}Necesitas la direccion .onion. Abortado.{RESET}")
-        return
+    modo = ask("Modo: [L]ocal (pruebas, sin Tor) o [T]or", "L").lower()
     port = ask("Puerto del servicio", "9000")
     token = ask("Token de invitacion")
     nick = ask("Tu alias (nick)", "anon")
-    proxy = ask("Proxy SOCKS5 de Tor", "127.0.0.1:9050")
+    args = ["--port", port, "--token", token, "--nick", nick]
+
+    if modo.startswith("t"):
+        onion = ask("Direccion .onion del servidor")
+        if not onion:
+            print(f"{RED}Necesitas la direccion .onion. Abortado.{RESET}")
+            return
+        proxy = ask("Proxy SOCKS5 de Tor", "127.0.0.1:9050")
+        args += ["--onion", onion, "--proxy", proxy]
+    else:
+        host = ask("Host del servidor", "127.0.0.1")
+        args += ["--host", host]
+
     server_key = ask("Fingerprint del servidor (--server-key, recomendado)", "")
     psk = ask("PSK opcional (debe coincidir con el servidor)", "")
-    args = ["--onion", onion, "--port", port, "--token", token,
-            "--nick", nick, "--proxy", proxy]
     if server_key:
         args += ["--server-key", server_key]
     if psk:

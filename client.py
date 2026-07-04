@@ -96,21 +96,33 @@ async def main_async(args):
     global KEY, MY_NICK
     show_banner(args.logo, subtitle="CLIENTE :: enlace fantasma")
 
-    proxy_host, proxy_port = args.proxy.rsplit(":", 1)
-    print(f"[*] Enrutando por SOCKS5 {args.proxy} -> {args.onion}:{args.port} ...")
-
     loop = asyncio.get_running_loop()
-    try:
-        raw = await loop.run_in_executor(
-            None, connect_via_socks, args.onion, args.port, proxy_host, int(proxy_port)
-        )
-    except Exception as e:
-        print(f"[!] No se pudo conectar por Tor: {e}")
-        print("    Verifica que Tor este corriendo y el .onion sea correcto.")
-        return
-
-    raw.setblocking(False)
-    reader, writer = await asyncio.open_connection(sock=raw)
+    if args.host:
+        # --- Modo DIRECTO (pruebas locales, sin Tor) ---
+        print(f"[*] Conexion directa a {args.host}:{args.port} (sin Tor)...")
+        try:
+            reader, writer = await asyncio.open_connection(args.host, args.port)
+        except Exception as e:
+            print(f"[!] No se pudo conectar: {e}")
+            print(f"    Verifica que el servidor este escuchando en {args.host}:{args.port}.")
+            return
+    else:
+        # --- Modo TOR (SOCKS5 -> .onion) ---
+        if not args.onion:
+            print("[!] Falta --onion (o usa --host para pruebas locales).")
+            return
+        proxy_host, proxy_port = args.proxy.rsplit(":", 1)
+        print(f"[*] Enrutando por SOCKS5 {args.proxy} -> {args.onion}:{args.port} ...")
+        try:
+            raw = await loop.run_in_executor(
+                None, connect_via_socks, args.onion, args.port, proxy_host, int(proxy_port)
+            )
+        except Exception as e:
+            print(f"[!] No se pudo conectar por Tor: {e}")
+            print("    Verifica que Tor este corriendo y el .onion sea correcto.")
+            return
+        raw.setblocking(False)
+        reader, writer = await asyncio.open_connection(sock=raw)
 
     # --- Handshake criptografico X25519 (deriva la clave de sesion) ---
     try:
@@ -159,7 +171,8 @@ async def main_async(args):
 
 def main():
     parser = argparse.ArgumentParser(description="Specter-TTY :: cliente de chat efimero (Tor)")
-    parser.add_argument("--onion", required=True, help="direccion .onion del servidor")
+    parser.add_argument("--onion", help="direccion .onion del servidor (modo Tor)")
+    parser.add_argument("--host", help="conexion DIRECTA sin Tor (p.ej. 127.0.0.1 para pruebas locales)")
     parser.add_argument("--port", type=int, default=9000, help="puerto del servicio (default 9000)")
     parser.add_argument("--token", required=True, help="token de invitacion de un solo uso")
     parser.add_argument("--nick", default="anon", help="alias para el chat")
