@@ -1,0 +1,4 @@
+# Specter-TTY — dependencias
+PySocks>=1.7.1        # proxy SOCKS5 para alcanzar el .onion desde el cliente
+cryptography>=42.0.0  # AES-256-GCM + handshake X25519 (forward secrecy)
+Pillow>=10.0.0        # opcional: renderiza tu logo.png real en la terminal

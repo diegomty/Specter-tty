@@ -1,0 +1,14 @@
+# Normaliza finales de linea de forma consistente en cualquier SO.
+* text=auto eol=lf
+
+# Los scripts de shell DEBEN usar LF o fallan en Linux/macOS.
+*.sh text eol=lf
+
+# Los .bat de Windows requieren CRLF.
+*.bat text eol=crlf
+
+# Binarios: git no debe tocarlos.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
